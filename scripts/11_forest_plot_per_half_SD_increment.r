@@ -14,6 +14,11 @@ library(dplyr)
 library(ggplotify)
 library(ggpubr)
 
+# Cox models are fitted in each of the 20 imputed datasets and pooled
+# (Rubin's rules); see cox_mi_helper.r
+source("scripts/cox_mi_helper.r")
+
+
 ################################
 # ----------------------Only all cause mortality plots------------------------
 ####################################
@@ -74,13 +79,13 @@ for (bp_col in names(bp_columns)) {
   ))
 
   # Fit the Cox model with the dynamic formula
-  cox_model <- coxph(model_formula, data = updated_combined_data_1)
+  cox_model <- cox_mi(model_formula, data = updated_combined_data_1)
 
   # Unname the xlevels in the fitted Cox model
   cox_model$xlevels <- unname(cox_model$xlevels)
 
   # Calculate the schoenfeld residuals
-  cox_diag[[bp_col]] <- cox.zph(cox_model)
+  cox_diag[[bp_col]] <- cox.zph(cox_model$fits[[1]]) # PH check in imputed dataset 1
 
   # Store the Cox model in the list with the original column name
   cox_models[[bp_col]] <- cox_model
@@ -140,13 +145,13 @@ for (bp_col in names(bp_columns)) {
   ))
 
   # Fit the Cox model with the dynamic formula
-  cox_model <- coxph(model_formula, data = updated_combined_data_1)
+  cox_model <- cox_mi(model_formula, data = updated_combined_data_1)
 
   # Unname the xlevels in the fitted Cox model
   cox_model$xlevels <- unname(cox_model$xlevels)
 
   # Calculate the schoenfeld residuals
-  cox_diag[[bp_col]] <- cox.zph(cox_model)
+  cox_diag[[bp_col]] <- cox.zph(cox_model$fits[[1]]) # PH check in imputed dataset 1
 
   # Store the Cox model in the list with the original column name
   cox_models[[bp_col]] <- cox_model
@@ -197,6 +202,15 @@ out_data <- combined_data |>
   ) |>
   group_by(group)
 
+# Defining a them for the plot
+plos_fp_txt <- fpTxtGp(
+  label = gpar(fontfamily = "serif", cex = 0.80),
+  summary = gpar(fontfamily = "serif", cex = 0.85, fontface = "bold"),
+  xlab = gpar(fontfamily = "serif", cex = 0.80),
+  ticks = gpar(fontfamily = "serif", cex = 0.75),
+  legend = gpar(fontfamily = "serif", cex = 0.75)
+)
+
 all_mortality_plot <- out_data |>
   forestplot(
     mean = c(estimate),
@@ -204,21 +218,15 @@ all_mortality_plot <- out_data |>
     upper = c(conf.high),
     labeltext = c(`BP Measurement`, "HR (95% CI)", "p value"),
     xlog = TRUE,
-    boxsize = 0.25,
+    boxsize = 0.22,
     legend = c("Model 1", "Model 2"),
     clip = c(0.85, 2.0),
-    col = fpColors(box = "#1c5c8f", line = "#1c5c8f"),
-    #title = "All Mortality Events (n = 119)",
     xticks = c(0.85, 1, 1.5, 2.0),
     graph.pos = 2,
-    txt_gp = fpTxtGp(
-      label = gpar(cex = 1.2),
-      xlab = gpar(cex = 1.2),
-      ticks = gpar(cex = 1.1)
-    ),
+    colgap = unit(4, "mm"),
+    txt_gp = plos_fp_txt,
     hrzl_lines = list("2" = gpar(lwd = 1, col = "black")),
-    xlab = "Hazard Ratio (HR)" #,
-    #is.summary = c(TRUE, rep(FALSE, nrow(out_data)))  # Header row is a summary ro
+    xlab = "Hazard Ratio (HR)"
   ) |>
   fp_set_style(
     box = c("royalblue", "gold"),
@@ -262,13 +270,13 @@ for (bp_col in names(bp_columns)) {
   ))
 
   # Fit the Cox model with the dynamic formula
-  cox_model <- coxph(model_formula, data = updated_combined_data_1)
+  cox_model <- cox_mi(model_formula, data = updated_combined_data_1)
 
   # Unname the xlevels in the fitted Cox model
   cox_model$xlevels <- unname(cox_model$xlevels)
 
   # Calculate the schoenfeld residuals
-  cox_diag[[bp_col]] <- cox.zph(cox_model)
+  cox_diag[[bp_col]] <- cox.zph(cox_model$fits[[1]]) # PH check in imputed dataset 1
 
   # Store the Cox model in the list with the original column name
   cox_models[[bp_col]] <- cox_model
@@ -328,13 +336,13 @@ for (bp_col in names(bp_columns)) {
   ))
 
   # Fit the Cox model with the dynamic formula
-  cox_model <- coxph(model_formula, data = updated_combined_data_1)
+  cox_model <- cox_mi(model_formula, data = updated_combined_data_1)
 
   # Unname the xlevels in the fitted Cox model
   cox_model$xlevels <- unname(cox_model$xlevels)
 
   # Calculate the schoenfeld residuals
-  cox_diag[[bp_col]] <- cox.zph(cox_model)
+  cox_diag[[bp_col]] <- cox.zph(cox_model$fits[[1]]) # PH check in imputed dataset 1
 
   # Store the Cox model in the list with the original column name
   cox_models[[bp_col]] <- cox_model
@@ -393,21 +401,15 @@ all_mortality_plot_2 <- out_data |>
     upper = c(conf.high),
     labeltext = c(`BP Measurement`, "HR (95% CI)", "p value"),
     xlog = TRUE,
-    boxsize = 0.25,
+    boxsize = 0.22,
     legend = c("Model 1", "Model 2"),
     clip = c(0.85, 2.0),
-    col = fpColors(box = "#1c5c8f", line = "#1c5c8f"),
-    #title = "All Mortality Events (n = 119)",
     xticks = c(0.85, 1, 1.5, 2.0),
     graph.pos = 2,
-    txt_gp = fpTxtGp(
-      label = gpar(cex = 1.2),
-      xlab = gpar(cex = 1.2),
-      ticks = gpar(cex = 1.1)
-    ),
+    colgap = unit(4, "mm"),
+    txt_gp = plos_fp_txt,
     hrzl_lines = list("2" = gpar(lwd = 1, col = "black")),
-    xlab = "Hazard Ratio (HR)" #,
-    #is.summary = c(TRUE, rep(FALSE, nrow(out_data)))  # Header row is a summary ro
+    xlab = "Hazard Ratio (HR)"
   ) |>
   fp_set_style(
     box = c("royalblue", "gold"),
@@ -425,7 +427,17 @@ p2 <- grid2grob(print(all_mortality_plot_2))
 all_all_mortality_sys_dia <- wrap_plots(p1, p2, nrow = 2) +
   plot_annotation(
     title = "All-cause mortality (n = 118)",
-    theme = theme(plot.title = element_text(size = 30, hjust = 0.5))
+    theme = theme(
+      plot.title = element_text(
+        family = "serif",
+        size = 12,
+        face = "bold",
+        hjust = 0.5
+      )
+    )
+  ) &
+  theme(
+    plot.tag = element_text(family = "serif", size = 11, face = "bold")
   )
 
 #all_all_mortality_sys_dia
@@ -433,19 +445,22 @@ all_all_mortality_sys_dia <- wrap_plots(p1, p2, nrow = 2) +
 ################################
 
 ggsave(
-  "all mortality per half SD.png",
+  filename = "Figure3_all_mortality_per_half_SD_plos.tiff",
+  plot = all_all_mortality_sys_dia,
   path = "results/figures",
-  height = 30,
-  width = 30,
-  units = "cm",
-  dpi = 400
+  device = "tiff",
+  width = 7.5,
+  height = 6.5,
+  units = "in",
+  dpi = 300,
+  compression = "lzw",
+  bg = "white"
 )
 
 ################################
-# ----------------------Only all cardiovascular events plots---------------------
+# -------------------Only all cardiovascular events plots---------------------
 ####################################
-###########################################
-#all_cardio model 1
+#All cardiovascular mortality
 # List of blood pressure columns and their labels
 bp_columns <- list(
   spot_bp_sys = "Clinic SBP",
@@ -477,16 +492,13 @@ for (bp_col in names(bp_columns)) {
   ))
 
   # Fit the Cox model with the dynamic formula
-  cox_model <- coxph(model_formula, data = updated_combined_data_1)
+  cox_model <- cox_mi(model_formula, data = updated_combined_data_1)
 
   # Unname the xlevels in the fitted Cox model
   cox_model$xlevels <- unname(cox_model$xlevels)
 
   # Calculate the schoenfeld residuals
-  cox_diag[[bp_col]] <- cox.zph(cox_model)
-
-  # Calculate the schoenfeld residuals
-  cox_diag[[bp_col]] <- cox.zph(cox_model)
+  cox_diag[[bp_col]] <- cox.zph(cox_model$fits[[1]]) # PH check in imputed dataset 1
 
   # Store the Cox model in the list with the original column name
   cox_models[[bp_col]] <- cox_model
@@ -546,13 +558,13 @@ for (bp_col in names(bp_columns)) {
   ))
 
   # Fit the Cox model with the dynamic formula
-  cox_model <- coxph(model_formula, data = updated_combined_data_1)
+  cox_model <- cox_mi(model_formula, data = updated_combined_data_1)
 
   # Unname the xlevels in the fitted Cox model
   cox_model$xlevels <- unname(cox_model$xlevels)
 
   # Calculate the schoenfeld residuals
-  cox_diag[[bp_col]] <- cox.zph(cox_model)
+  cox_diag[[bp_col]] <- cox.zph(cox_model$fits[[1]]) # PH check in imputed dataset 1
 
   # Store the Cox model in the list with the original column name
   cox_models[[bp_col]] <- cox_model
@@ -562,7 +574,7 @@ for (bp_col in names(bp_columns)) {
 forest_data_2 <- names(bp_columns) |>
   lapply(function(bp_col) {
     tidy(cox_models[[bp_col]], conf.int = TRUE, exponentiate = TRUE) |>
-      filter(term == bp_col) %>%
+      filter(term == bp_col) |>
       mutate(
         label = bp_columns[[bp_col]],
         hr_ci = sprintf("%.2f (%.2f-%.2f)", estimate, conf.low, conf.high),
@@ -573,12 +585,11 @@ forest_data_2 <- names(bp_columns) |>
   select(label, hr_ci, estimate, conf.low, conf.high, p_value_str)
 
 #################################
-# Combining all cardiovascular model1 & 2
+# Combining all cardiovascular systolic model1 & 2
 # Combine datasets and add a group identifier
 combined_data <- bind_rows(
   forest_data |> mutate(group = "Model 1"),
-  forest_data_2 |> mutate(group = "Model 2") #,
-  #forest_data_3 |>mutate(group = "Model 3")
+  forest_data_2 |> mutate(group = "Model 2")
 ) %>%
   select(label, group, estimate, conf.low, conf.high, p_value_str) %>%
   pivot_wider(
@@ -604,6 +615,15 @@ out_data <- combined_data |>
   ) |>
   group_by(group)
 
+# Defining a them for the plot
+plos_fp_txt <- fpTxtGp(
+  label = gpar(fontfamily = "serif", cex = 0.80),
+  summary = gpar(fontfamily = "serif", cex = 0.85, fontface = "bold"),
+  xlab = gpar(fontfamily = "serif", cex = 0.80),
+  ticks = gpar(fontfamily = "serif", cex = 0.75),
+  legend = gpar(fontfamily = "serif", cex = 0.75)
+)
+
 all_cardio_plot <- out_data |>
   forestplot(
     mean = c(estimate),
@@ -611,21 +631,15 @@ all_cardio_plot <- out_data |>
     upper = c(conf.high),
     labeltext = c(`BP Measurement`, "HR (95% CI)", "p value"),
     xlog = TRUE,
-    boxsize = 0.25,
+    boxsize = 0.22,
     legend = c("Model 1", "Model 2"),
-    clip = c(0.50, 2.5),
-    col = fpColors(box = "#1c5c8f", line = "#1c5c8f"),
-    #title = "All Cardiovascular Events (n = 33)",
-    xticks = c(0.5, 1, 1.5, 2.0, 2.5),
+    clip = c(0.85, 2.0),
+    xticks = c(0.85, 1, 1.5, 2.0),
     graph.pos = 2,
-    txt_gp = fpTxtGp(
-      label = gpar(cex = 1.2),
-      xlab = gpar(cex = 1.2),
-      ticks = gpar(cex = 1.1)
-    ),
+    colgap = unit(4, "mm"),
+    txt_gp = plos_fp_txt,
     hrzl_lines = list("2" = gpar(lwd = 1, col = "black")),
-    xlab = "Hazard Ratio (HR)" #,
-    #is.summary = c(TRUE, rep(FALSE, nrow(out_data)))  # Header row is a summary ro
+    xlab = "Hazard Ratio (HR)"
   ) |>
   fp_set_style(
     box = c("royalblue", "gold"),
@@ -635,8 +649,9 @@ all_cardio_plot <- out_data |>
   fp_add_header("BP Measurement", "HR (95% CI)", "p value") |>
   fp_set_zebra_style("#EFEFEF")
 
-###########################################
-#all_cardio model 1
+####################################
+#All all mortality
+#all_mortality model 1
 # List of blood pressure columns and their labels
 bp_columns <- list(
   spot_bp_dys = "Clinic DBP",
@@ -668,13 +683,13 @@ for (bp_col in names(bp_columns)) {
   ))
 
   # Fit the Cox model with the dynamic formula
-  cox_model <- coxph(model_formula, data = updated_combined_data_1)
+  cox_model <- cox_mi(model_formula, data = updated_combined_data_1)
 
   # Unname the xlevels in the fitted Cox model
   cox_model$xlevels <- unname(cox_model$xlevels)
 
   # Calculate the schoenfeld residuals
-  cox_diag[[bp_col]] <- cox.zph(cox_model)
+  cox_diag[[bp_col]] <- cox.zph(cox_model$fits[[1]]) # PH check in imputed dataset 1
 
   # Store the Cox model in the list with the original column name
   cox_models[[bp_col]] <- cox_model
@@ -695,7 +710,7 @@ forest_data <- names(bp_columns) |>
   select(label, hr_ci, estimate, conf.low, conf.high, p_value_str)
 
 #############################################
-#all_cardio model 2
+#all_mortality model 2
 # List of blood pressure columns and their labels
 bp_columns <- list(
   spot_bp_dys_res1 = "Clinic DBP",
@@ -734,13 +749,13 @@ for (bp_col in names(bp_columns)) {
   ))
 
   # Fit the Cox model with the dynamic formula
-  cox_model <- coxph(model_formula, data = updated_combined_data_1)
+  cox_model <- cox_mi(model_formula, data = updated_combined_data_1)
 
   # Unname the xlevels in the fitted Cox model
   cox_model$xlevels <- unname(cox_model$xlevels)
 
   # Calculate the schoenfeld residuals
-  cox_diag[[bp_col]] <- cox.zph(cox_model)
+  cox_diag[[bp_col]] <- cox.zph(cox_model$fits[[1]]) # PH check in imputed dataset 1
 
   # Store the Cox model in the list with the original column name
   cox_models[[bp_col]] <- cox_model
@@ -760,13 +775,11 @@ forest_data_2 <- names(bp_columns) |>
   bind_rows() |>
   select(label, hr_ci, estimate, conf.low, conf.high, p_value_str)
 
-#################################
-# Combining all cardiovascular model1, 2 & 3
-# Combine datasets and add a group identifier
+
+# Combining all mortality diastolic model1 & 2
 combined_data <- bind_rows(
   forest_data |> mutate(group = "Model 1"),
-  forest_data_2 |> mutate(group = "Model 2") #,
-  #forest_data_3 |>mutate(group = "Model 3")
+  forest_data_2 |> mutate(group = "Model 2")
 ) %>%
   select(label, group, estimate, conf.low, conf.high, p_value_str) %>%
   pivot_wider(
@@ -799,21 +812,15 @@ all_cardio_plot_2 <- out_data |>
     upper = c(conf.high),
     labeltext = c(`BP Measurement`, "HR (95% CI)", "p value"),
     xlog = TRUE,
-    boxsize = 0.25,
+    boxsize = 0.22,
     legend = c("Model 1", "Model 2"),
-    clip = c(0.5, 2.5),
-    col = fpColors(box = "#1c5c8f", line = "#1c5c8f"),
-    #title = "All Cardiovascular Events (n = 33)",
-    xticks = c(0.5, 1, 1.5, 2.0, 2.5),
+    clip = c(0.85, 2.0),
+    xticks = c(0.85, 1, 1.5, 2.0),
     graph.pos = 2,
-    txt_gp = fpTxtGp(
-      label = gpar(cex = 1.2),
-      xlab = gpar(cex = 1.2),
-      ticks = gpar(cex = 1.1)
-    ),
+    colgap = unit(4, "mm"),
+    txt_gp = plos_fp_txt,
     hrzl_lines = list("2" = gpar(lwd = 1, col = "black")),
-    xlab = "Hazard Ratio (HR)" #,
-    #is.summary = c(TRUE, rep(FALSE, nrow(out_data)))  # Header row is a summary ro
+    xlab = "Hazard Ratio (HR)"
   ) |>
   fp_set_style(
     box = c("royalblue", "gold"),
@@ -823,28 +830,43 @@ all_cardio_plot_2 <- out_data |>
   fp_add_header("BP Measurement", "HR (95% CI)", "p value") |>
   fp_set_zebra_style("#EFEFEF")
 
-#All cardiovascular event plots SBP & DBP
+#################################
+#All cardiovascular event plots
 p1 <- grid2grob(print(all_cardio_plot))
 p2 <- grid2grob(print(all_cardio_plot_2))
 
-all_all_cardio_dia <- wrap_plots(p1, p2, nrow = 2) +
+all_cardio_sys_dia <- wrap_plots(p1, p2, nrow = 2) +
   plot_annotation(
     title = "All cardiovascular events (n = 39)",
-    theme = theme(plot.title = element_text(size = 30, hjust = 0.5))
+    theme = theme(
+      plot.title = element_text(
+        family = "serif",
+        size = 12,
+        face = "bold",
+        hjust = 0.5
+      )
+    )
+  ) &
+  theme(
+    plot.tag = element_text(family = "serif", size = 11, face = "bold")
   )
 
 ggsave(
-  "all cardiovascular per half SD.png",
+  filename = "all_cardiovascular_per_half_SD_plos.tiff",
+  plot = all_cardio_sys_dia,
   path = "results/figures",
-  height = 30,
-  width = 30,
-  units = "cm",
-  dpi = 400
+  device = "tiff",
+  width = 7.5,
+  height = 6.5,
+  units = "in",
+  dpi = 300,
+  compression = "lzw",
+  bg = "white"
 )
 
 # ----------------------Only all respiratory events plots---------------------
 ###########################################
-#all_cardio model 1
+#All respiratory mortality
 # List of blood pressure columns and their labels
 bp_columns <- list(
   spot_bp_sys = "Clinic SBP",
@@ -876,16 +898,13 @@ for (bp_col in names(bp_columns)) {
   ))
 
   # Fit the Cox model with the dynamic formula
-  cox_model <- coxph(model_formula, data = updated_combined_data_1)
+  cox_model <- cox_mi(model_formula, data = updated_combined_data_1)
 
   # Unname the xlevels in the fitted Cox model
   cox_model$xlevels <- unname(cox_model$xlevels)
 
   # Calculate the schoenfeld residuals
-  cox_diag[[bp_col]] <- cox.zph(cox_model)
-
-  # Calculate the schoenfeld residuals
-  cox_diag[[bp_col]] <- cox.zph(cox_model)
+  cox_diag[[bp_col]] <- cox.zph(cox_model$fits[[1]]) # PH check in imputed dataset 1
 
   # Store the Cox model in the list with the original column name
   cox_models[[bp_col]] <- cox_model
@@ -945,13 +964,13 @@ for (bp_col in names(bp_columns)) {
   ))
 
   # Fit the Cox model with the dynamic formula
-  cox_model <- coxph(model_formula, data = updated_combined_data_1)
+  cox_model <- cox_mi(model_formula, data = updated_combined_data_1)
 
   # Unname the xlevels in the fitted Cox model
   cox_model$xlevels <- unname(cox_model$xlevels)
 
   # Calculate the schoenfeld residuals
-  cox_diag[[bp_col]] <- cox.zph(cox_model)
+  cox_diag[[bp_col]] <- cox.zph(cox_model$fits[[1]]) # PH check in imputed dataset 1
 
   # Store the Cox model in the list with the original column name
   cox_models[[bp_col]] <- cox_model
@@ -961,7 +980,7 @@ for (bp_col in names(bp_columns)) {
 forest_data_2 <- names(bp_columns) |>
   lapply(function(bp_col) {
     tidy(cox_models[[bp_col]], conf.int = TRUE, exponentiate = TRUE) |>
-      filter(term == bp_col) %>%
+      filter(term == bp_col) |>
       mutate(
         label = bp_columns[[bp_col]],
         hr_ci = sprintf("%.2f (%.2f-%.2f)", estimate, conf.low, conf.high),
@@ -972,12 +991,11 @@ forest_data_2 <- names(bp_columns) |>
   select(label, hr_ci, estimate, conf.low, conf.high, p_value_str)
 
 #################################
-# Combining all cardiovascular model1 & 2
+# Combining all cardiovascular systolic model1 & 2
 # Combine datasets and add a group identifier
 combined_data <- bind_rows(
   forest_data |> mutate(group = "Model 1"),
-  forest_data_2 |> mutate(group = "Model 2") #,
-  #forest_data_3 |>mutate(group = "Model 3")
+  forest_data_2 |> mutate(group = "Model 2")
 ) %>%
   select(label, group, estimate, conf.low, conf.high, p_value_str) %>%
   pivot_wider(
@@ -1003,28 +1021,31 @@ out_data <- combined_data |>
   ) |>
   group_by(group)
 
-all_cardio_plot <- out_data |>
+# Defining a them for the plot
+plos_fp_txt <- fpTxtGp(
+  label = gpar(fontfamily = "serif", cex = 0.80),
+  summary = gpar(fontfamily = "serif", cex = 0.85, fontface = "bold"),
+  xlab = gpar(fontfamily = "serif", cex = 0.80),
+  ticks = gpar(fontfamily = "serif", cex = 0.75),
+  legend = gpar(fontfamily = "serif", cex = 0.75)
+)
+
+all_resp_plot <- out_data |>
   forestplot(
     mean = c(estimate),
     lower = c(conf.low),
     upper = c(conf.high),
     labeltext = c(`BP Measurement`, "HR (95% CI)", "p value"),
     xlog = TRUE,
-    boxsize = 0.25,
+    boxsize = 0.22,
     legend = c("Model 1", "Model 2"),
-    clip = c(0.50, 2.5),
-    col = fpColors(box = "#1c5c8f", line = "#1c5c8f"),
-    #title = "All Cardiovascular Events (n = 33)",
-    xticks = c(0.5, 1, 1.5, 2.0, 2.5),
+    clip = c(0.85, 2.0),
+    xticks = c(0.85, 1, 1.5, 2.0),
     graph.pos = 2,
-    txt_gp = fpTxtGp(
-      label = gpar(cex = 1.2),
-      xlab = gpar(cex = 1.2),
-      ticks = gpar(cex = 1.1)
-    ),
+    colgap = unit(4, "mm"),
+    txt_gp = plos_fp_txt,
     hrzl_lines = list("2" = gpar(lwd = 1, col = "black")),
-    xlab = "Hazard Ratio (HR)" #,
-    #is.summary = c(TRUE, rep(FALSE, nrow(out_data)))  # Header row is a summary ro
+    xlab = "Hazard Ratio (HR)"
   ) |>
   fp_set_style(
     box = c("royalblue", "gold"),
@@ -1034,8 +1055,9 @@ all_cardio_plot <- out_data |>
   fp_add_header("BP Measurement", "HR (95% CI)", "p value") |>
   fp_set_zebra_style("#EFEFEF")
 
-###########################################
-#all_cardio model 1
+####################################
+#All all mortality
+#all_mortality model 1
 # List of blood pressure columns and their labels
 bp_columns <- list(
   spot_bp_dys = "Clinic DBP",
@@ -1056,7 +1078,7 @@ for (bp_col in names(bp_columns)) {
   # Fit a Cox proportional hazards model adjusted for age, BMI, HypertensionMeds, and CurrentSmoker
   surv_object <- Surv(
     time = updated_combined_data_1$time_to_all_resp,
-    event = updated_combined_data_1$resp_event
+    event = updated_combined_data_1$all_resp_event
   )
 
   # Create a formula with the actual blood pressure column name
@@ -1067,13 +1089,13 @@ for (bp_col in names(bp_columns)) {
   ))
 
   # Fit the Cox model with the dynamic formula
-  cox_model <- coxph(model_formula, data = updated_combined_data_1)
+  cox_model <- cox_mi(model_formula, data = updated_combined_data_1)
 
   # Unname the xlevels in the fitted Cox model
   cox_model$xlevels <- unname(cox_model$xlevels)
 
   # Calculate the schoenfeld residuals
-  cox_diag[[bp_col]] <- cox.zph(cox_model)
+  cox_diag[[bp_col]] <- cox.zph(cox_model$fits[[1]]) # PH check in imputed dataset 1
 
   # Store the Cox model in the list with the original column name
   cox_models[[bp_col]] <- cox_model
@@ -1094,7 +1116,7 @@ forest_data <- names(bp_columns) |>
   select(label, hr_ci, estimate, conf.low, conf.high, p_value_str)
 
 #############################################
-#all_cardio model 2
+#all_mortality model 2
 # List of blood pressure columns and their labels
 bp_columns <- list(
   spot_bp_dys_res1 = "Clinic DBP",
@@ -1122,7 +1144,7 @@ for (bp_col in names(bp_columns)) {
   # Fit a Cox proportional hazards model adjusted for age, BMI, HypertensionMeds, and CurrentSmoker
   surv_object <- Surv(
     time = updated_combined_data_1$time_to_all_resp,
-    event = updated_combined_data_1$resp_event
+    event = updated_combined_data_1$all_resp_event
   )
 
   # Create a formula with the actual blood pressure column name
@@ -1133,13 +1155,13 @@ for (bp_col in names(bp_columns)) {
   ))
 
   # Fit the Cox model with the dynamic formula
-  cox_model <- coxph(model_formula, data = updated_combined_data_1)
+  cox_model <- cox_mi(model_formula, data = updated_combined_data_1)
 
   # Unname the xlevels in the fitted Cox model
   cox_model$xlevels <- unname(cox_model$xlevels)
 
   # Calculate the schoenfeld residuals
-  cox_diag[[bp_col]] <- cox.zph(cox_model)
+  cox_diag[[bp_col]] <- cox.zph(cox_model$fits[[1]]) # PH check in imputed dataset 1
 
   # Store the Cox model in the list with the original column name
   cox_models[[bp_col]] <- cox_model
@@ -1159,13 +1181,11 @@ forest_data_2 <- names(bp_columns) |>
   bind_rows() |>
   select(label, hr_ci, estimate, conf.low, conf.high, p_value_str)
 
-#################################
-# Combining all cardiovascular model1, 2 & 3
-# Combine datasets and add a group identifier
+
+# Combining all mortality diastolic model1 & 2
 combined_data <- bind_rows(
   forest_data |> mutate(group = "Model 1"),
-  forest_data_2 |> mutate(group = "Model 2") #,
-  #forest_data_3 |>mutate(group = "Model 3")
+  forest_data_2 |> mutate(group = "Model 2")
 ) %>%
   select(label, group, estimate, conf.low, conf.high, p_value_str) %>%
   pivot_wider(
@@ -1191,28 +1211,22 @@ out_data <- combined_data |>
   ) |>
   group_by(group)
 
-all_cardio_plot_2 <- out_data |>
+all_resp_plot_2 <- out_data |>
   forestplot(
     mean = c(estimate),
     lower = c(conf.low),
     upper = c(conf.high),
     labeltext = c(`BP Measurement`, "HR (95% CI)", "p value"),
     xlog = TRUE,
-    boxsize = 0.25,
+    boxsize = 0.22,
     legend = c("Model 1", "Model 2"),
-    clip = c(0.5, 2.5),
-    col = fpColors(box = "#1c5c8f", line = "#1c5c8f"),
-    #title = "All Cardiovascular Events (n = 27)",
-    xticks = c(0.5, 1, 1.5, 2.0, 2.5),
+    clip = c(0.85, 2.0),
+    xticks = c(0.85, 1, 1.5, 2.0),
     graph.pos = 2,
-    txt_gp = fpTxtGp(
-      label = gpar(cex = 1.2),
-      xlab = gpar(cex = 1.2),
-      ticks = gpar(cex = 1.1)
-    ),
+    colgap = unit(4, "mm"),
+    txt_gp = plos_fp_txt,
     hrzl_lines = list("2" = gpar(lwd = 1, col = "black")),
-    xlab = "Hazard Ratio (HR)" #,
-    #is.summary = c(TRUE, rep(FALSE, nrow(out_data)))  # Header row is a summary ro
+    xlab = "Hazard Ratio (HR)"
   ) |>
   fp_set_style(
     box = c("royalblue", "gold"),
@@ -1222,21 +1236,36 @@ all_cardio_plot_2 <- out_data |>
   fp_add_header("BP Measurement", "HR (95% CI)", "p value") |>
   fp_set_zebra_style("#EFEFEF")
 
-#All cardiovascular event plots SBP & DBP
-p1 <- grid2grob(print(all_cardio_plot))
-p2 <- grid2grob(print(all_cardio_plot_2))
+#################################
+#All cardiovascular event plots
+p1 <- grid2grob(print(all_resp_plot))
+p2 <- grid2grob(print(all_resp_plot_2))
 
-all_all_cardio_dia <- wrap_plots(p1, p2, nrow = 2) +
+all_resp_sys_dia <- wrap_plots(p1, p2, nrow = 2) +
   plot_annotation(
-    title = "All respiratory events (n = 27)",
-    theme = theme(plot.title = element_text(size = 30, hjust = 0.5))
+    title = "All Respiratory events (n = 27)",
+    theme = theme(
+      plot.title = element_text(
+        family = "serif",
+        size = 12,
+        face = "bold",
+        hjust = 0.5
+      )
+    )
+  ) &
+  theme(
+    plot.tag = element_text(family = "serif", size = 11, face = "bold")
   )
 
 ggsave(
-  "all respiratory per half SD.png",
+  filename = "all_respiratory_per_half_SD_plos.tiff",
+  plot = all_resp_sys_dia,
   path = "results/figures",
-  height = 30,
-  width = 30,
-  units = "cm",
-  dpi = 400
+  device = "tiff",
+  width = 7.5,
+  height = 6.5,
+  units = "in",
+  dpi = 300,
+  compression = "lzw",
+  bg = "white"
 )

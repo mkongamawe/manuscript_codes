@@ -46,50 +46,78 @@ roc_data <- map_df(names(bp_vars), function(label) {
 })
 
 # Plot with CIs in legend
-ggplot(
+roc_plot <- ggplot(
     roc_data,
     aes(x = FPR, y = TPR, color = paste0(Measurement, ": ", AUC_text))
 ) +
-    geom_line(linewidth = 1.2) +
-    geom_abline(linetype = "dashed", color = "gray50") +
+    geom_line(linewidth = 0.8) +
+    geom_abline(linetype = "dashed", color = "gray50", linewidth = 0.5) +
     labs(
         x = "1 - Specificity (FPR)",
         y = "Sensitivity (TPR)",
-        color = "Measurement Type (AUC,95% CI)"
+        color = "Measurement Type (AUC, 95% CI)"
     ) +
     scale_color_brewer(palette = "Set1") +
-    theme_minimal() +
+    theme_minimal(base_family = "serif", base_size = 9) +
     theme(
-        plot.background = element_rect(fill = "white", colour = NA), # Use colour=NA for no border
+        plot.background = element_rect(fill = "white", colour = NA),
         panel.background = element_rect(fill = "white", colour = NA),
-        panel.grid.major = element_line(colour = "grey70", linewidth = 0.4), # Use linewidth
+        panel.grid.major = element_line(colour = "grey80", linewidth = 0.3),
         panel.grid.minor = element_line(
-            colour = "grey70",
-            linewidth = 0.3,
+            colour = "grey90",
+            linewidth = 0.2,
             linetype = "dotted"
         ),
-        axis.line = element_line(colour = "black", linewidth = 0.5),
-        axis.text = element_markdown(colour = "black", size = 20), # Reduced size for combined plot
-        axis.title = element_text(colour = "black", size = 30), # Reduced size
-        legend.title = element_text(colour = "black", size = 18),
-        legend.text = element_text(colour = "black", size = 15),
-        legend.position.inside = c(1, 0.5),
+        axis.line = element_line(colour = "black", linewidth = 0.4),
+        axis.text = element_text(colour = "black", size = 9, family = "serif"),
+        axis.title = element_text(
+            colour = "black",
+            size = 10,
+            face = "bold",
+            family = "serif"
+        ),
+        legend.title = element_text(
+            colour = "black",
+            size = 9,
+            face = "bold",
+            family = "serif"
+        ),
+        legend.text = element_text(
+            colour = "black",
+            size = 8,
+            family = "serif"
+        ),
+
+        # Position legend in the bottom right corner (classic ROC layout)
+        legend.position = c(0.72, 0.22),
+        legend.background = element_rect(
+            fill = "white",
+            color = "black",
+            linewidth = 0.3
+        ),
+        legend.margin = margin(4, 6, 4, 6),
+
         plot.title = element_text(
             face = "bold",
             colour = "black",
-            size = 30,
-            hjust = 0.5
-        ), # Style individual plot titles
-        axis.title.x = element_text(margin = margin(t = 10), size = 30),
-        axis.title.y = element_text(margin = margin(r = 10), size = 30),
-        axis.ticks = element_line(colour = "grey20", linewidth = 0.2),
-        plot.margin = margin(0.5, 0.5, 0.5, 0.5, "cm") # Adjusted margins
+            size = 11,
+            hjust = 0.5,
+            family = "serif"
+        ),
+        axis.title.x = element_text(margin = margin(t = 8)),
+        axis.title.y = element_text(margin = margin(r = 8)),
+        axis.ticks = element_line(colour = "grey20", linewidth = 0.3),
+        plot.margin = margin(0.2, 0.2, 0.2, 0.2, "cm")
     )
 
 ggsave(
-    "roc_plot_CIs.png",
-    width = 20,
-    height = 12,
+    "roc_plot_CIs.tiff",
+    plot = roc_plot,
+    width = 6.5,
+    height = 6.5,
     path = "results/figures",
-    dpi = 600
+    device = "tiff",
+    dpi = 300,
+    compression = "lzw",
+    bg = "white"
 )

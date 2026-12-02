@@ -1,5 +1,6 @@
-# 0. SECTIONS 
-------------- 
+# 0. SECTIONS
+
+-------------
 1.Project
 
 2.Dataset
@@ -16,6 +17,7 @@
 
 
 # 1. PROJECT 
+
 ------------  
 
 Title:  Improving Hypertension Control in Rural sub-Saharan Africa (IHCoR Africa)
@@ -91,19 +93,19 @@ manuscript_codes/
     │  ── BP CLASSIFICATION & SURVIVAL ──
     ├── 05_rates_nelson_aalen.r                  ← Nelson Aalen survival curves (Figure 1)
     ├── 06_prognostic_sensitivity_table_graph.r  ← Sensitivity/Specificity (Figure 2A)
-    ├── 07_bp_kernel_density.r                   ← Blood Pressure Density (Figure 2B)
+    ├── 08_bp_kernel_density.r                   ← Blood Pressure Density (Figure 2B)
     ├── 08_mortality_proportions.R               ← Mortality proportions by BP category
-    ├── 09_rates_forest_plot.r                   ← Rates by BP category (Figs S4–S5)
+    ├── 10_rates_forest_plot.r                   ← Rates by BP category (Figs S4–S5)
     │
     │  ── COX REGRESSION (PRIMARY) ──
-    ├── 10_forest_plot_per_half_SD_increment.r   ← Cox per ½ SD increment (Figure 3, Fig S7)
-    ├── 11_forest_plots_10_5.r                   ← Residualized per 10/5 mmHg (Fig S12)
-    ├── 12_forest_plot_1year_sens.r              ← Excl. first-year deaths (Fig S11)
+    ├── 11_forest_plot_per_half_SD_increment.r   ← Cox per ½ SD increment (Figure 3, Fig S7)
+    ├── 12_forest_plots_10_5.r                   ← Residualized per 10/5 mmHg (Fig S12)
+    ├── 13_forest_plot_1year_sens.r              ← Excl. first-year deaths (Fig S11)
     │
     │  ── SUBGROUP & SENSITIVITY ──
-    ├── 13_forest_plot_sens_age_sex_weight.r     ← Age/sex/BMI subgroups (Figs S8–S10)
-    ├── 14_roc_curve.r"                          ← Blood pressure coefficients (Table S5)
-    ├── 15_bp_measure_interaction.r              ← BP × measurement interaction (Table S3)
+    ├── 14_forest_plot_sens_age_sex_weight.r     ← Age/sex/BMI subgroups (Figs S8–S10)
+    ├── 15_roc_curve.r"                          ← Blood pressure coefficients (Table S5)
+    ├── 16_bp_measure_interaction.r              ← BP × measurement interaction (Table S3)
     │
     │  ── SUPPLEMENTARY ──
     ├── 16_poisson_regression.r                  ← Poisson IRR models
@@ -200,14 +202,14 @@ source("scripts/00_manuscript_master.r")
 | `06_prognostic_sensitivity_table_graph.r` | Figure 2 (Panel A), Table S7 | Prognostic sensitivity and specificity by BP index and guideline |
 | `08_mortality_proportions.R` | Supports Figure 2 (Panel A) | Mortality proportions by BP category |
 | `07_bp_kernel_density` | Figure 2 (Panel B) | Kernel Density plots of Clinic BP and Nighttime BP |
-| `09_rates_forest_plot.r` | Figures S4, S5 | Crude and age-standardised mortality/CV event rates by BP category with forest plots |
-| `10_forest_plot_per_half_SD_increment.r` | Figure 3, Figure S6, S7 | Primary Cox models: HR per ½ SD for all BP indices, Model 1 (confounder-adjusted) and Model 2 (residualized) |
-| `11_forest_plots_10_5.r ` | Figure S12 | Residualized Cox models per 10 mmHg SBP / 5 mmHg DBP |
-| `12_forest_plot_1year_sens.r ` | Figure S11 | Sensitivity analysis excluding first-year deaths |
-| `13_forest_plot_sens_age_sex_weight.r` | Figures S8, S9, S10 | Stratified analyses by age (<45, 45–69, ≥70), sex, and BMI; interaction tests |
-| `14_roc_curve.r` | Table S6 | ROC AUCs of the various BP measurements |
-| `15_bp_measure_interaction.r` | Table S4 | BP × measurement method interaction test; clinic measurement method interaction |
-| `16_bp_informativeness.r` | Table S3 | Relative informativeness of BP based on $\chi^2$ test |
+| `10_rates_forest_plot.r` | Figures S4, S5 | Crude and age-standardised mortality/CV event rates by BP category with forest plots |
+| `11_forest_plot_per_half_SD_increment.r` | Figure 3, Figure S6, S7 | Primary Cox models: HR per ½ SD for all BP indices, Model 1 (confounder-adjusted) and Model 2 (residualized) |
+| `12_forest_plots_10_5.r ` | Figure S12 | Residualized Cox models per 10 mmHg SBP / 5 mmHg DBP |
+| `13_forest_plot_1year_sens.r ` | Figure S11 | Sensitivity analysis excluding first-year deaths |
+| `14_forest_plot_sens_age_sex_weight.r` | Figures S8, S9, S10 | Stratified analyses by age (<45, 45–69, ≥70), sex, and BMI; interaction tests |
+| `15_roc_curve.r` | Table S6 | ROC AUCs of the various BP measurements |
+| `16_bp_measure_interaction.r` | Table S4 | BP × measurement method interaction test; clinic measurement method interaction |
+| `17_bp_informativeness.r` | Table S3 | Relative informativeness of BP based on $\chi^2$ test |
 ---
 
 ## Variable Dictionary
